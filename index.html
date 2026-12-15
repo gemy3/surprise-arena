@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d1f" />
+  <!-- iPhone / iOS Full-Screen PWA Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Surprise Arena" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Surprise Arena</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <!-- ==================== 1. MAIN GAME HUB ==================== -->
+    <section id="hubScreen" class="screen active">
+      <div class="top-bar">
+        <div class="brand">
+          <div class="brand-logo"><img src="icons/icon-192.png" alt="Surprise Arena" /></div>
+          <div>
+            <h1>Surprise Arena</h1>
+            <p>صالة ألعاب وقعدة صحاب متكاملة</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="coins-pill">🪙 <span class="js-coins">250</span></div>
+          <button class="icon-btn" id="openSettingsBtn" aria-label="الإعدادات">⚙️</button>
+        </div>
+      </div>
+
+      <div class="hub-section-title">
+        <span>🎮 اختار لعبتك</span>
+        <span style="font-size:11px;color:#fbbf24;">اكسب عملات وطوّر عربياتك!</span>
+      </div>
+
+      <div class="hub-grid">
+        <button class="hub-card wide" id="goQuizHubBtn" style="background:linear-gradient(135deg,#f59e0b,#be185d);">
+          <div class="hub-icon">🧠</div>
+          <div>
+            <div class="hub-title">الأسئلة والمقالب (144+ سؤال)</div>
+            <div class="hub-sub">10 أقسام • مؤقت 15ث • وسائل مساعدة • كومبو ووضع التمويه</div>
+            <span class="hub-tag">فردي + مقالب 😈</span>
+          </div>
+        </button>
+
+        <button class="hub-card wide" id="goPartyHubBtn" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);">
+          <div class="hub-icon">🎉</div>
+          <div>
+            <div class="hub-title">قعدة الصحاب (4 ألعاب جماعية)</div>
+            <div class="hub-sub">الدور على مين • القنبلة الموقوتة • مين فينا • عجلة الأحكام</div>
+            <span class="hub-tag">2 إلى 8 لاعبين 🔥</span>
+          </div>
+        </button>
+
+        <button class="hub-card" id="goRaceBtn" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);">
+          <div class="hub-icon">🏎️</div>
+          <div>
+            <div class="hub-title">Turbo Arena</div>
+            <div class="hub-sub">سباقات + جراج تطوير عربيات ونيترو</div>
+            <span class="hub-tag">فردي + تطوير ⚡</span>
+          </div>
+        </button>
+
+        <button class="hub-card" id="goKnockoutBtn" style="background:linear-gradient(135deg,#ef4444,#991b1b);">
+          <div class="hub-icon">⚔️</div>
+          <div>
+            <div class="hub-title">البقاء للأقوى</div>
+            <div class="hub-sub">8 مقاتلين في حلبة بتصغر — وقّعهم كلهم!</div>
+            <span class="hub-tag">أكشن وحلبة 💥</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="coming-soon-strip">
+        <span>🃏 <strong>قريباً (المرحلة 2):</strong> دومينو • سكرو • أشك • طاولة + غرف أونلاين بكود!</span>
+      </div>
+    </section>
+
+    <!-- ==================== 2. QUIZ CATEGORIES ==================== -->
+    <section id="quizHomeScreen" class="screen">
+      <div class="top-bar">
+        <div class="brand">
+          <button class="icon-btn" data-nav="hubScreen">↩️</button>
+          <div>
+            <h1>الأسئلة والمقالب</h1>
+            <p>تدرّج من السهل للصعب واكسب عملات</p>
+          </div>
+        </div>
+        <div class="coins-pill">🪙 <span class="js-coins">250</span></div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-emoji">🏆</div>
+          <div>
+            <div class="stat-label">أعلى سكور</div>
+            <div class="stat-value" id="highScoreVal">0</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-emoji">🔥</div>
+          <div>
+            <div class="stat-label">أطول سلسلة</div>
+            <div class="stat-value" id="bestStreakVal">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hub-section-title">
+        <span>اختر القسم</span>
+        <span class="badge" id="prankPill" style="display:none;color:#fca5a5;"></span>
+      </div>
+
+      <div class="categories-grid" id="categoriesGrid"></div>
+    </section>
+
+    <!-- ==================== 3. QUIZ PLAY SCREEN ==================== -->
+    <section id="quizScreen" class="screen">
+      <div class="quiz-header">
+        <button class="icon-btn" data-nav="quizHomeScreen">↩️</button>
+        <div class="quiz-meta">
+          <span class="badge" id="catTitleBadge">القسم</span>
+          <span class="badge diff-1" id="diffBadge">سهل</span>
+          <span class="badge combo" id="comboBadge" style="display:none;">x2</span>
+        </div>
+        <div class="hearts" id="heartsDisplay">❤️❤️❤️</div>
+      </div>
+
+      <div class="timer-row">
+        <div class="timer-bar-wrap"><div class="timer-bar-fill" id="quizTimerFill"></div></div>
+        <div class="timer-num" id="quizTimerNum">15s</div>
+      </div>
+
+      <div class="lifelines-row">
+        <button class="lifeline-btn" id="llFiftyBtn">✂️ حذف إجابة</button>
+        <button class="lifeline-btn" id="llSkipBtn">⏭️ تخطي</button>
+        <button class="lifeline-btn" id="llTimeBtn">⏱️ +10 ثواني</button>
+      </div>
+
+      <div class="question-box">
+        <div class="q-counter" id="qCounter">سؤال 1 من 12</div>
+        <h2 class="q-text" id="qText">...</h2>
+      </div>
+
+      <div class="choices" id="choicesContainer"></div>
+
+      <div class="wrong-bar" id="wrongBar">
+        <div class="wrong-info" id="wrongInfo">إجابة غلط!</div>
+        <button class="small-next-btn" id="wrongNextBtn">التالي ⬅️</button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. QUIZ RESULT SCREEN ==================== -->
+    <section id="resultScreen" class="screen">
+      <div class="result-card">
+        <div class="result-trophy" id="resultTrophy">🏆</div>
+        <h2 class="result-title" id="resultTitle">عاش يا بطل!</h2>
+        <p class="result-sub" id="resultSub"></p>
+        <div class="result-grid">
+          <div class="result-stat">
+            <div class="num" id="finalScore">0</div>
+            <div class="lbl">مجموع النقاط</div>
+          </div>
+          <div class="result-stat">
+            <div class="num" id="finalCorrect">0/12</div>
+            <div class="lbl">إجابات صحيحة</div>
+          </div>
+        </div>
+        <button class="primary-btn" id="playAgainBtn">العب القسم تاني 🔄</button>
+        <button class="secondary-btn" data-nav="quizHomeScreen">رجوع للأقسام 📚</button>
+        <button class="secondary-btn" data-nav="hubScreen">صالة الألعاب 🏠</button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. PARTY HANGOUT HUB ==================== -->
+    <section id="partyHubScreen" class="screen">
+      <div class="top-bar">
+        <div class="brand">
+          <button class="icon-btn" data-nav="hubScreen">↩️</button>
+          <div>
+            <h1>قعدة الصحاب 🎉</h1>
+            <p>اكتبوا أساميكم واختاروا اللعبة</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">👥 لاعبين القعدة (2 إلى 8):</div>
+        <div class="player-input-row">
+          <input type="text" id="newPlayerInput" class="text-input" placeholder="اكتب اسم صاحبك..." maxlength="16" />
+          <button class="small-next-btn" id="addPlayerBtn">+ إضافة</button>
+        </div>
+        <div class="chips-wrap" id="partyPlayersChips"></div>
+      </div>
+
+      <div class="hub-grid">
+        <button class="hub-card" id="startPassPlayBtn" style="background:linear-gradient(135deg,#10b981,#047857);">
+          <div class="hub-icon">🔄</div>
+          <div>
+            <div class="hub-title">الدور على مين؟</div>
+            <div class="hub-sub">أسئلة بالدور + أحكام للخسران وترتيب القعدة</div>
+          </div>
+        </button>
+
+        <button class="hub-card" id="openBombBtn" style="background:linear-gradient(135deg,#ef4444,#991b1b);">
+          <div class="hub-icon">💣</div>
+          <div>
+            <div class="hub-title">القنبلة الموقوتة</div>
+            <div class="hub-sub">لفّوا الموبايل بسرعة قبل ما تنفجر في إيدك!</div>
+          </div>
+        </button>
+
+        <button class="hub-card" id="openMostLikelyBtn" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);">
+          <div class="hub-icon">🫵</div>
+          <div>
+            <div class="hub-title">مين فينا؟</div>
+            <div class="hub-sub">أسئلة هزار وتصويت على أكتر واحد في القعدة</div>
+          </div>
+        </button>
+
+        <button class="hub-card" id="openWheelBtn" style="background:linear-gradient(135deg,#f59e0b,#b45309);">
+          <div class="hub-icon">🎡</div>
+          <div>
+            <div class="hub-title">عجلة الأحكام</div>
+            <div class="hub-sub">لفّ العجلة وشوف مين هينفذ الحُكم!</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 5A. PASS & PLAY SCREEN -->
+    <section id="partyPassScreen" class="screen">
+      <div class="top-bar">
+        <button class="icon-btn" data-nav="partyHubScreen">↩️</button>
+        <span class="badge" id="ppTurnInfo">الدور 1</span>
+        <span class="badge" id="ppActiveName">الدور على مين</span>
+      </div>
+
+      <div id="ppHandoffBox" class="result-card" style="margin-top:20px;">
+        <div class="result-trophy">📱</div>
+        <div style="font-size:14px;color:#94a3b8;">سلّم الموبايل دلوقتي لـ</div>
+        <h2 id="ppCurrentPlayerName" style="font-size:32px;color:#fbbf24;margin:10px 0 18px;">أحمد</h2>
+        <button class="primary-btn" id="ppRevealBtn">أنا جاهز — اظهر السؤال! 🔥</button>
+      </div>
+
+      <div id="ppQuestionArea" style="display:none;">
+        <div class="timer-row">
+          <div class="timer-bar-wrap"><div class="timer-bar-fill" id="ppTimerFill"></div></div>
+          <div class="timer-num" id="ppTimerNum">15s</div>
+        </div>
+        <div class="question-box"><h2 class="q-text" id="ppQText">...</h2></div>
+        <div class="choices" id="ppChoices"></div>
+        <div id="ppFeedbackBox" class="panel" style="display:none;margin-top:14px;text-align:center;">
+          <div id="ppFeedbackText"></div>
+          <button class="primary-btn" id="ppNextBtn" style="margin-top:12px;">الدور اللي بعده ⬅️</button>
+        </div>
+      </div>
+
+      <div id="ppResultArea" class="result-card" style="display:none;">
+        <div class="result-trophy">🏆</div>
+        <h2 class="result-title">نتيجة القعدة!</h2>
+        <p class="result-sub">تم إضافة +50 عملة 🪙 للرصيد</p>
+        <div id="ppLeaderboard" style="margin-bottom:16px;"></div>
+        <button class="primary-btn" id="ppPlayAgainBtn">جولة جديدة 🔄</button>
+        <button class="secondary-btn" data-nav="partyHubScreen">رجوع لقعدة الصحاب 🎉</button>
+      </div>
+    </section>
+
+    <!-- 5B. HOT POTATO BOMB SCREEN -->
+    <section id="partyBombScreen" class="screen">
+      <div class="top-bar">
+        <button class="icon-btn" data-nav="partyHubScreen">↩️</button>
+        <span class="badge">💣 القنبلة الموقوتة</span>
+        <span style="width:40px;"></span>
+      </div>
+      <div class="result-card">
+        <div class="bomb-circle"><span id="bombEmoji">💣</span></div>
+        <h2 id="bombPrompt" style="font-size:20px;line-height:1.5;margin:10px 0 18px;">جاهزين؟</h2>
+        <div id="bombDareBox" class="panel" style="display:none;background:rgba(245,158,11,0.14);border-color:rgba(245,158,11,0.45);font-size:14px;line-height:1.6;"></div>
+        <button class="primary-btn" id="bombStartBtn">ابدأ القنبلة! 🔥</button>
+        <button class="primary-btn" id="bombPassBtn" style="display:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;">جاوبت وسلّمت الموبايل! ✋ (فئة جديدة)</button>
+      </div>
+    </section>
+
+    <!-- 5C. MOST LIKELY TO SCREEN -->
+    <section id="partyMostLikelyScreen" class="screen">
+      <div class="top-bar">
+        <button class="icon-btn" data-nav="partyHubScreen">↩️</button>
+        <span class="badge">🫵 مين فينا؟</span>
+        <button class="small-next-btn" id="mlSkipBtn">تغيير 🔄</button>
+      </div>
+      <div class="question-box" style="margin-bottom:14px;">
+        <div class="q-counter">اختاروا الشخص اللي ينطبق عليه السؤال 👇</div>
+        <h2 class="q-text" id="mlPromptText">...</h2>
+      </div>
+      <div class="choices" id="mlVoteGrid"></div>
+    </section>
+
+    <!-- 5D. SPIN THE WHEEL SCREEN -->
+    <section id="partyWheelScreen" class="screen">
+      <div class="top-bar">
+        <button class="icon-btn" data-nav="partyHubScreen">↩️</button>
+        <span class="badge">🎡 عجلة الأحكام</span>
+        <span style="width:40px;"></span>
+      </div>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer">🔻</div>
+        <canvas id="wheelCanvas" width="280" height="280"></canvas>
+      </div>
+      <button class="primary-btn" id="spinWheelBtn">لفّ العجلة! 🎡</button>
+      <div id="wheelResultBox" class="panel" style="display:none;margin-top:14px;text-align:center;"></div>
+    </section>
+
+    <!-- ==================== 6. TURBO ARENA RACING ==================== -->
+    <section id="raceGarageScreen" class="screen">
+      <div class="top-bar">
+        <div class="brand">
+          <button class="icon-btn" data-nav="hubScreen">↩️</button>
+          <div>
+            <h1>جراج Turbo Arena 🏎️</h1>
+            <p>اختار عربيتك وطوّرها وادخل السباق</p>
+          </div>
+        </div>
+        <div class="coins-pill">🪙 <span class="js-coins">250</span></div>
+      </div>
+
+      <div class="hub-section-title">
+        <span>🚘 العربيات</span>
+        <span class="badge" id="raceLevelBadge" style="color:#fbbf24;">المستوى 1</span>
+      </div>
+      <div class="car-grid" id="garageCarsGrid"></div>
+
+      <div class="hub-section-title"><span>🔧 تطويرات العربية</span></div>
+      <div id="garageUpgrades"></div>
+
+      <button class="primary-btn" id="startRaceBtn" style="margin-top:10px;">🏁 ابدأ السباق دلوقتي!</button>
+    </section>
+
+    <section id="racePlayScreen" class="screen">
+      <div class="hud-strip">
+        <button class="icon-btn" data-nav="raceGarageScreen">↩️</button>
+        <span class="badge" id="racePosHud">المركز: #1</span>
+        <span class="badge" id="raceProgHud">0%</span>
+        <span class="badge" id="raceNitroHud" style="color:#f472b6;">🔥 100%</span>
+      </div>
+      <div class="game-canvas-wrap">
+        <canvas id="raceCanvas" width="360" height="460"></canvas>
+      </div>
+      <div class="race-controls">
+        <button class="ctrl-btn" id="raceRightBtn">➡️ يمين</button>
+        <button class="ctrl-btn nitro" id="raceNitroBtn">🔥 نيترو</button>
+        <button class="ctrl-btn" id="raceLeftBtn">⬅️ شمال</button>
+      </div>
+    </section>
+
+    <!-- ==================== 7. KNOCKOUT ARENA (LAST MAN STANDING) ==================== -->
+    <section id="knockoutPlayScreen" class="screen">
+      <div class="hud-strip">
+        <button class="icon-btn" data-nav="hubScreen">↩️</button>
+        <span class="badge" id="koAliveHud">الباقين: 8 / 8</span>
+        <span class="badge" id="koKillsHud" style="color:#fbbf24;">💥 إقصاءات: 0</span>
+      </div>
+      <div id="koFeed" style="text-align:center;font-size:12.5px;color:#cbd5e1;margin-bottom:8px;min-height:18px;"></div>
+      <div class="game-canvas-wrap">
+        <canvas id="koCanvas" width="360" height="360"></canvas>
+      </div>
+      <button class="primary-btn" id="koDashBtn" style="margin-top:14px;padding:17px;font-size:17px;background:linear-gradient(135deg,#ec4899,#f97316);color:#fff;">⚡ اندفاع وضرب (DASH)</button>
+      <p style="text-align:center;font-size:11.5px;color:#94a3b8;margin-top:8px;">اسحب بإيدك في أي حتة جوه الحلبة للتحرك — وقّع الباقي بره الدايرة الحمراء!</p>
+    </section>
+  </div>
+
+  <!-- ==================== OVERLAYS & MODALS ==================== -->
+  <!-- Quiz Punchline Modal -->
+  <div class="overlay" id="punchOverlay">
+    <div class="punch-modal">
+      <span class="punch-emoji" id="punchEmoji">😂🔥</span>
+      <div class="punch-badge" id="punchBadge">إجابة صحيحة!</div>
+      <p class="punch-chosen" id="punchChosen"></p>
+      <div class="punch-text" id="punchText"></div>
+      <button class="primary-btn" id="punchNextBtn">السؤال اللي بعده ⬅️</button>
+    </div>
+  </div>
+
+  <!-- Race Finish Modal -->
+  <div class="overlay" id="raceEndOverlay">
+    <div class="punch-modal">
+      <span class="punch-emoji" id="raceEndEmoji">🏆</span>
+      <h2 id="raceEndTitle" style="margin:6px 0 8px;font-size:21px;"></h2>
+      <p id="raceEndSub" style="font-size:13.5px;color:#cbd5e1;margin:0 0 18px;"></p>
+      <button class="primary-btn" id="raceAgainBtn">سباق تاني 🏁</button>
+      <button class="secondary-btn" id="raceToGarageBtn">رجوع للجراج 🔧</button>
+    </div>
+  </div>
+
+  <!-- Knockout Finish Modal -->
+  <div class="overlay" id="koEndOverlay">
+    <div class="punch-modal">
+      <span class="punch-emoji" id="koEndEmoji">👑</span>
+      <h2 id="koEndTitle" style="margin:6px 0 8px;font-size:21px;"></h2>
+      <p id="koEndSub" style="font-size:13.5px;color:#cbd5e1;margin:0 0 18px;"></p>
+      <button class="primary-btn" id="koAgainBtn">حلبة جديدة ⚔️</button>
+      <button class="secondary-btn" id="koHomeBtn">صالة الألعاب 🏠</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="overlay" id="settingsOverlay">
+    <div class="settings-modal">
+      <h2>
+        <span>⚙️ الإعدادات والمقالب</span>
+        <button class="icon-btn" id="closeSettingsBtn" style="width:34px;height:34px;font-size:14px;">✕</button>
+      </h2>
+
+      <div class="setting-item">
+        <div>
+          <div class="setting-title">المؤثرات الصوتية</div>
+          <div class="setting-desc">أصوات اللعبة والقنبلة والسباق</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="soundToggle" checked /><span class="slider"></span></label>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <div class="setting-title">الاهتزاز</div>
+          <div class="setting-desc">هزة خفيفة مع المفاجآت والاصطدام</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="vibeToggle" checked /><span class="slider"></span></label>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <div class="setting-title">وضع المقلب الفوري 😈</div>
+          <div class="setting-desc">أي إجابة في الأسئلة (صح أو غلط) يطلع الإفيه فوراً</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="prankToggle" /><span class="slider"></span></label>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <div class="setting-title">وضع التمويه 🎭</div>
+          <div class="setting-desc">أول سؤالين يعدّوا عادي عشان يطمن، والتالت يلبس المقلب!</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="camoToggle" /><span class="slider"></span></label>
+      </div>
+
+      <div style="margin:12px 0;">
+        <div class="setting-title" style="margin-bottom:5px;">إفيه الأشخاص:</div>
+        <input type="text" id="personPunchInput" class="text-input" />
+      </div>
+
+      <div style="margin:10px 0 16px;">
+        <div class="setting-title" style="margin-bottom:5px;">إفيه الأشياء:</div>
+        <input type="text" id="thingPunchInput" class="text-input" />
+      </div>
+
+      <button class="primary-btn" id="saveSettingsBtn">حفظ وإغلاق</button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="data/questions.js"></script>
+  <script src="data/party-data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/party.js"></script>
+  <script src="js/racing.js"></script>
+  <script src="js/knockout.js"></script>
+  <script>
+    (function bootstrap() {
+      const C = window.ArenaCore;
+      window.QuizModule.init();
+      window.PartyModule.init();
+      window.RacingModule.init();
+      window.KnockoutModule.init();
+      C.syncCoinsUI();
+
+      // Hub Navigation
+      document.getElementById('goQuizHubBtn').addEventListener('click', () => {
+        window.QuizModule.updateStats();
+        C.showScreen('quizHomeScreen');
+      });
+      document.getElementById('goPartyHubBtn').addEventListener('click', () => {
+        window.PartyModule.renderPlayers();
+        C.showScreen('partyHubScreen');
+      });
+      document.getElementById('goRaceBtn').addEventListener('click', () => window.RacingModule.openGarage());
+      document.getElementById('goKnockoutBtn').addEventListener('click', () => window.KnockoutModule.start());
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => C.showScreen(btn.dataset.nav));
+      });
+
+      // Settings Modal
+      const overlay = document.getElementById('settingsOverlay');
+      function openSettings() {
+        document.getElementById('soundToggle').checked = C.state.sound;
+        document.getElementById('vibeToggle').checked = C.state.vibe;
+        document.getElementById('prankToggle').checked = C.state.prankMode;
+        document.getElementById('camoToggle').checked = C.state.camouflageMode;
+        document.getElementById('personPunchInput').value = C.state.personPunchline;
+        document.getElementById('thingPunchInput').value = C.state.thingPunchline;
+        overlay.classList.add('show');
+      }
+      function closeSettings() {
+        C.state.sound = document.getElementById('soundToggle').checked;
+        C.state.vibe = document.getElementById('vibeToggle').checked;
+        C.state.prankMode = document.getElementById('prankToggle').checked;
+        C.state.camouflageMode = document.getElementById('camoToggle').checked;
+        const pTxt = document.getElementById('personPunchInput').value.trim();
+        const tTxt = document.getElementById('thingPunchInput').value.trim();
+        if (pTxt) C.state.personPunchline = pTxt;
+        if (tTxt) C.state.thingPunchline = tTxt;
+        C.save();
+        window.QuizModule.updateStats();
+        overlay.classList.remove('show');
+      }
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+      document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+      document.getElementById('saveSettingsBtn').addEventListener('click', closeSettings);
+
+      // Register Service Worker for Offline iOS/Android PWA
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>

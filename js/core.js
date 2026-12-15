@@ -179,8 +179,19 @@ window.ArenaCore = (() => {
     else cctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
-  // Screen Navigation
-  function showScreen(id) {
+  // Screen Navigation & Smart Back-Button Handling
+  let currentScreenId = 'hubScreen';
+  const PARENT_SCREEN = {
+    quizScreen: 'quizHomeScreen',
+    resultScreen: 'quizHomeScreen',
+    partyPassScreen: 'partyHubScreen',
+    partyBombScreen: 'partyHubScreen',
+    partyMostLikelyScreen: 'partyHubScreen',
+    partyWheelScreen: 'partyHubScreen',
+    racePlayScreen: 'raceGarageScreen'
+  };
+
+  function showScreen(id, fromPop = false) {
     // Stop active loops when leaving screens
     if (window.QuizModule && id !== 'quizScreen') window.QuizModule.stopTimer();
     if (window.PartyModule && id !== 'partyBombScreen') window.PartyModule.stopBomb();
@@ -191,9 +202,38 @@ window.ArenaCore = (() => {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const target = document.getElementById(id);
     if (target) target.classList.add('active');
+    currentScreenId = id;
     syncCoinsUI();
     window.scrollTo(0, 0);
+
+    // Push browser history state for web/PWA back swipe support
+    if (!fromPop && id !== 'hubScreen' && window.history && window.history.pushState) {
+      try { window.history.pushState({ screen: id }, '', '#s=' + id); } catch (e) {}
+    }
   }
+
+  // Returns true if back was handled inside the app, false if already on main Hub (allow exit)
+  function handleBack() {
+    // 1. Close any open overlay/modal first
+    const openOverlay = document.querySelector('.overlay.show');
+    if (openOverlay) {
+      openOverlay.classList.remove('show');
+      return true;
+    }
+    // 2. Navigate to parent screen if not on hubScreen
+    if (currentScreenId && currentScreenId !== 'hubScreen') {
+      const parent = PARENT_SCREEN[currentScreenId] || 'hubScreen';
+      showScreen(parent, true);
+      return true;
+    }
+    return false;
+  }
+
+  window.addEventListener('popstate', () => {
+    if (currentScreenId !== 'hubScreen' || document.querySelector('.overlay.show')) {
+      handleBack();
+    }
+  });
 
   function shuffle(arr) {
     const a = arr.slice();
@@ -217,6 +257,7 @@ window.ArenaCore = (() => {
     vibrate,
     confetti,
     showScreen,
+    handleBack,
     shuffle
   };
 })();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'surprise-arena-v2.0';
+const CACHE_NAME = 'surprise-arena-v3.0';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,10 @@ const ASSETS = [
   './js/party.js',
   './js/racing.js',
   './js/knockout.js',
+  './js/domino.js',
+  './js/ashk.js',
+  './js/screw.js',
+  './js/tawla.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png'

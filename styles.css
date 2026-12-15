@@ -802,3 +802,137 @@ html, body {
   pointer-events: none;
   z-index: 120;
 }
+
+/* ==================== PHASE 2: DOMINOES, ASHK, SCREW, TAWLA ==================== */
+.dom-board {
+  min-height: 110px;
+  background: linear-gradient(160deg, #0f3d2e, #08231a);
+  border: 2px solid #10b981;
+  border-radius: 18px;
+  padding: 12px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.dom-tile {
+  background: #f8fafc;
+  border-radius: 7px;
+  border: 1.5px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.dom-tile.horiz { flex-direction: row; width: 58px; height: 30px; }
+.dom-tile.vert { flex-direction: column; width: 38px; height: 74px; }
+
+.dom-div { background: #64748b; }
+.dom-tile.horiz .dom-div { width: 1.5px; height: 22px; margin: 0 2px; }
+.dom-tile.vert .dom-div { height: 1.5px; width: 28px; margin: 2px 0; }
+
+.dom-half {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  padding: 2px;
+}
+
+.pip { width: 4.5px; height: 4.5px; border-radius: 50%; background: transparent; }
+.pip.on { background: #0f172a; }
+
+.dom-hand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dom-hand-btn {
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  padding: 2px;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.dom-hand-btn.playable {
+  opacity: 1;
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+}
+
+.dom-hand-btn.playable:active { transform: scale(0.92); }
+
+/* Ashk Playing Cards */
+.cards-hand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.playing-card {
+  width: 52px;
+  height: 74px;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #0f172a;
+  border: 2px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.playing-card.red { color: #dc2626; }
+.playing-card.match { border-color: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.45); }
+.playing-card.picked { transform: translateY(-10px); border-color: var(--gold); box-shadow: 0 8px 16px rgba(251, 191, 36, 0.5); }
+
+/* Screw Cards */
+.screw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  max-width: 260px;
+  margin: 8px auto;
+}
+
+.screw-card {
+  height: 82px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #1e2952, #0f172a);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.screw-card.selectable {
+  border-color: var(--gold);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+}
+
+.screw-card.open { background: #141c38; }
+.screw-card:active { transform: scale(0.95); }

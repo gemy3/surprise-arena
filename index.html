@@ -77,8 +77,47 @@
         </button>
       </div>
 
+      <div class="hub-section-title" style="margin-top:16px;">
+        <span>☕ ألعاب القهوة والكوتشينة المصرية</span>
+        <span style="font-size:11px;color:#38bdf8;">ضد الكمبيوتر + عملات</span>
+      </div>
+
+      <div class="hub-grid">
+        <button class="hub-card" id="goDominoBtn" style="background:linear-gradient(135deg,#059669,#065f46);">
+          <div class="hub-icon">🁣</div>
+          <div>
+            <div class="hub-title">دومينو</div>
+            <div class="hub-sub">28 بلاطة • سحب وقفلة ضد الكمبيوتر</div>
+          </div>
+        </button>
+
+        <button class="hub-card" id="goScrewBtn" style="background:linear-gradient(135deg,#d97706,#92400e);">
+          <div class="hub-icon">🃏</div>
+          <div>
+            <div class="hub-title">سكرو (Screw)</div>
+            <div class="hub-sub">خد وهات، بص، سكرو 0 و +20!</div>
+          </div>
+        </button>
+
+        <button class="hub-card" id="goAshkBtn" style="background:linear-gradient(135deg,#7c3aed,#4c1d95);">
+          <div class="hub-icon">🤨</div>
+          <div>
+            <div class="hub-title">أشك (Ashk)</div>
+            <div class="hub-sub">اكذب أو اكشف الكذابين ضد 3 بوتات</div>
+          </div>
+        </button>
+
+        <button class="hub-card" id="goTawlaBtn" style="background:linear-gradient(135deg,#b45309,#78350f);">
+          <div class="hub-icon">🎲</div>
+          <div>
+            <div class="hub-title">طاولة عادة</div>
+            <div class="hub-sub">زهر، ضرب، وجمع قشاط كاملة!</div>
+          </div>
+        </button>
+      </div>
+
       <div class="coming-soon-strip">
-        <span>🃏 <strong>قريباً (المرحلة 2):</strong> دومينو • سكرو • أشك • طاولة + غرف أونلاين بكود!</span>
+        <span>🌐 <strong>المرحلة 3 (قريباً):</strong> غرف أونلاين بكود عشان تلعبوا كل الألعاب دي لايف كل واحد من موبايله!</span>
       </div>
     </section>
 
@@ -373,6 +412,84 @@
       <button class="primary-btn" id="koDashBtn" style="margin-top:14px;padding:17px;font-size:17px;background:linear-gradient(135deg,#ec4899,#f97316);color:#fff;">⚡ اندفاع وضرب (DASH)</button>
       <p style="text-align:center;font-size:11.5px;color:#94a3b8;margin-top:8px;">اسحب بإيدك في أي حتة جوه الحلبة للتحرك — وقّع الباقي بره الدايرة الحمراء!</p>
     </section>
+
+    <!-- ==================== 8. DOMINOES ==================== -->
+    <section id="dominoScreen" class="screen">
+      <div class="hud-strip">
+        <button class="icon-btn" data-nav="hubScreen">↩️</button>
+        <span class="badge" id="domAiCount">🤖 7 ورقات</span>
+        <span class="badge" id="domBoneCount">🎲 السحب: 14</span>
+      </div>
+      <div id="domStatus" style="text-align:center;font-size:13px;font-weight:700;color:#fbbf24;margin-bottom:6px;"></div>
+      <div id="domEndsHud" style="text-align:center;font-size:12px;color:#94a3b8;margin-bottom:8px;"></div>
+      <div class="dom-board" id="domBoard"></div>
+      <div id="domSideChoice" style="display:none;gap:10px;margin-bottom:10px;">
+        <button class="primary-btn" id="domPlaceLeftBtn" style="flex:1;"></button>
+        <button class="primary-btn" id="domPlaceRightBtn" style="flex:1;"></button>
+      </div>
+      <button class="primary-btn" id="domDrawBtn" style="display:none;margin-bottom:10px;">🎲 اسحب</button>
+      <div style="font-size:12.5px;color:#cbd5e1;font-weight:700;text-align:center;">ورقك (المتوهّج بالدهبي ينفع يتلعب):</div>
+      <div class="dom-hand" id="domPlayerHand"></div>
+    </section>
+
+    <!-- ==================== 9. ASHK (CHEAT CARD GAME) ==================== -->
+    <section id="ashkScreen" class="screen">
+      <div class="hud-strip">
+        <button class="icon-btn" data-nav="hubScreen">↩️</button>
+        <span class="badge" id="ashkRankHud" style="color:#fbbf24;">المطلوب: A</span>
+        <span class="badge" id="ashkPileHud">🃏 الكومة: 0</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;" id="ashkBotsRow"></div>
+      <div class="panel" id="ashkLog" style="text-align:center;font-size:13.5px;line-height:1.5;min-height:66px;display:flex;align-items:center;justify-content:center;"></div>
+      <div id="ashkChallengeBar" style="display:none;gap:10px;margin-bottom:10px;">
+        <button class="primary-btn" id="ashkCallBtn" style="flex:1;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;">🤨 أشك! (كذاب)</button>
+        <button class="primary-btn" id="ashkTrustBtn" style="flex:1;background:linear-gradient(135deg,#10b981,#047857);color:#fff;">✅ صدّقت</button>
+      </div>
+      <div id="ashkPlayBar" style="margin-bottom:10px;">
+        <button class="primary-btn" id="ashkPlayBtn">ارمي الورق</button>
+      </div>
+      <div class="cards-hand" id="ashkPlayerHand"></div>
+    </section>
+
+    <!-- ==================== 10. SCREW (EGYPTIAN MEMORY CARD GAME) ==================== -->
+    <section id="screwScreen" class="screen">
+      <div class="hud-strip">
+        <button class="icon-btn" data-nav="hubScreen">↩️</button>
+        <span class="badge">🃏 سكرو ضد حمو</span>
+        <span class="badge" id="screwDeckCount">السحب</span>
+      </div>
+      <div id="screwMsg" class="panel" style="text-align:center;font-size:13px;font-weight:700;color:#fde68a;padding:10px 12px;margin-bottom:10px;"></div>
+      <div style="text-align:center;font-size:11.5px;color:#94a3b8;">ورق حمو (الخصم)</div>
+      <div class="screw-grid" id="screwBotGrid"></div>
+      <div style="display:flex;gap:10px;justify-content:center;margin:12px 0;">
+        <button class="screw-card selectable" id="screwDeckBtn" style="width:110px;height:66px;">🎴 اسحب ورقة</button>
+        <button class="screw-card" id="screwDiscardBtn" style="width:110px;height:66px;"><div id="screwDiscardCard">الأرض</div></button>
+      </div>
+      <div id="screwDrawnBox" class="panel" style="display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;">
+        <div id="screwDrawnLabel" style="font-size:12.5px;"></div>
+        <button class="small-next-btn" id="screwDiscardDrawnBtn">ارميها 🗑️</button>
+      </div>
+      <div style="text-align:center;font-size:11.5px;color:#94a3b8;">ورقك (احفظه كويس!)</div>
+      <div class="screw-grid" id="screwPlayerGrid"></div>
+      <button class="primary-btn" id="screwCallBtn" style="display:none;margin-top:10px;background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;">🔥 قول سكرو! (اكشف الورق)</button>
+    </section>
+
+    <!-- ==================== 11. TAWLA (BACKGAMMON) ==================== -->
+    <section id="tawlaScreen" class="screen">
+      <div class="hud-strip">
+        <button class="icon-btn" data-nav="hubScreen">↩️</button>
+        <span class="badge" id="tawlaScoreHud">⚪ 0/15 • 🔴 0/15</span>
+        <span class="badge" id="tawlaDiceHud" style="color:#fbbf24;">🎲 ارمي</span>
+      </div>
+      <div id="tawlaMsg" style="text-align:center;font-size:12.5px;color:#fde68a;margin-bottom:8px;min-height:18px;"></div>
+      <div class="game-canvas-wrap">
+        <canvas id="tawlaCanvas" width="360" height="380"></canvas>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button class="primary-btn" id="tawlaRollBtn" style="flex:1;">🎲 ارمي الزهر</button>
+        <button class="primary-btn" id="tawlaBearBtn" style="display:none;flex:1;background:linear-gradient(135deg,#10b981,#047857);color:#fff;">✨ جمع القشاط بره</button>
+      </div>
+    </section>
   </div>
 
   <!-- ==================== OVERLAYS & MODALS ==================== -->
@@ -409,11 +526,17 @@
     </div>
   </div>
 
+  <!-- Domino, Ashk, Screw, Tawla End Overlays -->
+  <div class="overlay" id="domEndOverlay"><div class="punch-modal"><span class="punch-emoji" id="domEndEmoji">🏆</span><h2 id="domEndTitle" style="margin:6px 0 8px;"></h2><p id="domEndSub" style="font-size:13.5px;color:#cbd5e1;margin:0 0 18px;"></p><button class="primary-btn" id="domAgainBtn">دور دومينو تاني 🁣</button><button class="secondary-btn" id="domHomeBtn">صالة الألعاب 🏠</button></div></div>
+  <div class="overlay" id="ashkEndOverlay"><div class="punch-modal"><span class="punch-emoji" id="ashkEndEmoji">🃏</span><h2 id="ashkEndTitle" style="margin:6px 0 8px;"></h2><p id="ashkEndSub" style="font-size:13.5px;color:#cbd5e1;margin:0 0 18px;"></p><button class="primary-btn" id="ashkAgainBtn">دور أشك تاني 🤨</button><button class="secondary-btn" id="ashkHomeBtn">صالة الألعاب 🏠</button></div></div>
+  <div class="overlay" id="screwEndOverlay"><div class="punch-modal"><span class="punch-emoji" id="screwEndEmoji">🔥</span><h2 id="screwEndTitle" style="margin:6px 0 8px;"></h2><p id="screwEndSub" style="font-size:13.5px;color:#cbd5e1;margin:0 0 18px;"></p><button class="primary-btn" id="screwAgainBtn">جولة سكرو تاني 🃏</button><button class="secondary-btn" id="screwHomeBtn">صالة الألعاب 🏠</button></div></div>
+  <div class="overlay" id="tawlaEndOverlay"><div class="punch-modal"><span class="punch-emoji" id="tawlaEndEmoji">🎲</span><h2 id="tawlaEndTitle" style="margin:6px 0 8px;"></h2><p id="tawlaEndSub" style="font-size:13.5px;color:#cbd5e1;margin:0 0 18px;"></p><button class="primary-btn" id="tawlaAgainBtn">دور طاولة تاني 🎲</button><button class="secondary-btn" id="tawlaHomeBtn">صالة الألعاب 🏠</button></div></div>
+
   <!-- Settings Modal -->
   <div class="overlay" id="settingsOverlay">
     <div class="settings-modal">
       <h2>
-        <span>⚙️ الإعدادات والمقالب</span>
+        <span>⚙️ الإعدادات ومود البرانك</span>
         <button class="icon-btn" id="closeSettingsBtn" style="width:34px;height:34px;font-size:14px;">✕</button>
       </h2>
 
@@ -433,12 +556,20 @@
         <label class="switch"><input type="checkbox" id="vibeToggle" checked /><span class="slider"></span></label>
       </div>
 
+      <div class="setting-item" style="background:rgba(239,68,68,0.1);padding:10px;border-radius:12px;margin:8px 0;">
+        <div>
+          <div class="setting-title" style="color:#fca5a5;">😈 تفعيل مود البرانك (مخفي وثابت)</div>
+          <div class="setting-desc">بيفضل شغّال حتى لو قفلت اللعبة وفتحتها تاني، ومبيظهرش أي علامة لصاحبك لحد ما تدخل هنا وتطفيه بنفسك!</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="prankEnabledToggle" /><span class="slider"></span></label>
+      </div>
+
       <div class="setting-item">
         <div>
-          <div class="setting-title">وضع المقلب الفوري 😈</div>
-          <div class="setting-desc">أي إجابة في الأسئلة (صح أو غلط) يطلع الإفيه فوراً</div>
+          <div class="setting-title">المقلب على أي إجابة (صح أو غلط)</div>
+          <div class="setting-desc">لو مطفي: يظهر المقلب لما يجاوب صح بس</div>
         </div>
-        <label class="switch"><input type="checkbox" id="prankToggle" /><span class="slider"></span></label>
+        <label class="switch"><input type="checkbox" id="prankAnyToggle" checked /><span class="slider"></span></label>
       </div>
 
       <div class="setting-item">
@@ -471,6 +602,10 @@
   <script src="js/party.js"></script>
   <script src="js/racing.js"></script>
   <script src="js/knockout.js"></script>
+  <script src="js/domino.js"></script>
+  <script src="js/ashk.js"></script>
+  <script src="js/screw.js"></script>
+  <script src="js/tawla.js"></script>
   <script>
     (function bootstrap() {
       const C = window.ArenaCore;
@@ -478,6 +613,10 @@
       window.PartyModule.init();
       window.RacingModule.init();
       window.KnockoutModule.init();
+      window.DominoModule.init();
+      window.AshkModule.init();
+      window.ScrewModule.init();
+      window.TawlaModule.init();
       C.syncCoinsUI();
 
       // Hub Navigation
@@ -491,18 +630,23 @@
       });
       document.getElementById('goRaceBtn').addEventListener('click', () => window.RacingModule.openGarage());
       document.getElementById('goKnockoutBtn').addEventListener('click', () => window.KnockoutModule.start());
+      document.getElementById('goDominoBtn').addEventListener('click', () => window.DominoModule.start());
+      document.getElementById('goScrewBtn').addEventListener('click', () => window.ScrewModule.start());
+      document.getElementById('goAshkBtn').addEventListener('click', () => window.AshkModule.start());
+      document.getElementById('goTawlaBtn').addEventListener('click', () => window.TawlaModule.start());
 
       document.querySelectorAll('[data-nav]').forEach(btn => {
         btn.addEventListener('click', () => C.showScreen(btn.dataset.nav));
       });
 
-      // Settings Modal
+      // Settings Modal (Persistent Stealth Prank Mode)
       const overlay = document.getElementById('settingsOverlay');
       function openSettings() {
         document.getElementById('soundToggle').checked = C.state.sound;
         document.getElementById('vibeToggle').checked = C.state.vibe;
-        document.getElementById('prankToggle').checked = C.state.prankMode;
-        document.getElementById('camoToggle').checked = C.state.camouflageMode;
+        document.getElementById('prankEnabledToggle').checked = !!C.state.prankEnabled;
+        document.getElementById('prankAnyToggle').checked = !!C.state.prankAnyAnswer;
+        document.getElementById('camoToggle').checked = !!C.state.camouflageMode;
         document.getElementById('personPunchInput').value = C.state.personPunchline;
         document.getElementById('thingPunchInput').value = C.state.thingPunchline;
         overlay.classList.add('show');
@@ -510,7 +654,8 @@
       function closeSettings() {
         C.state.sound = document.getElementById('soundToggle').checked;
         C.state.vibe = document.getElementById('vibeToggle').checked;
-        C.state.prankMode = document.getElementById('prankToggle').checked;
+        C.state.prankEnabled = document.getElementById('prankEnabledToggle').checked;
+        C.state.prankAnyAnswer = document.getElementById('prankAnyToggle').checked;
         C.state.camouflageMode = document.getElementById('camoToggle').checked;
         const pTxt = document.getElementById('personPunchInput').value.trim();
         const tTxt = document.getElementById('thingPunchInput').value.trim();

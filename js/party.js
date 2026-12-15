@@ -132,8 +132,9 @@ window.PartyModule = (() => {
       C.vibrate([40, 30, 80]);
       C.confetti(40);
       const punch = item.type === 'thing' ? C.state.thingPunchline : C.state.personPunchline;
+      const line = C.state.prankEnabled ? `${chosen}؟ ${punch} 😂🔥` : `عاش يا ${player}! إجابة عالمية 🔥`;
       fbText.innerHTML = `<div style="color:#6ee7b7;font-weight:900;font-size:15px;">✅ صح يا ${player}! +100 نقطة</div>
-        <div style="color:#fbbf24;font-weight:900;font-size:24px;margin-top:6px;">${chosen}؟ ${punch} 😂🔥</div>`;
+        <div style="color:#fbbf24;font-weight:900;font-size:22px;margin-top:6px;">${line}</div>`;
     } else {
       if (btn) btn.classList.add('wrong', 'shake');
       C.playWrong();

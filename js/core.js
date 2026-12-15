@@ -7,8 +7,9 @@ window.ArenaCore = (() => {
     bestStreak: 0,
     sound: true,
     vibe: true,
-    prankMode: false, // instant prank on any click
-    camouflageMode: false, // first 2 questions normal, prank starts on 3rd
+    prankEnabled: false,      // Master persistent prank toggle (stays ON across app restarts until manually turned OFF)
+    prankAnyAnswer: true,     // When prankEnabled is ON: trigger on ANY answer (true) or only correct answers (false)
+    camouflageMode: false,    // First 2 questions clean, prank starts on 3rd
     personPunchline: 'خليه ينيكك',
     thingPunchline: 'حطه ف طيزك',
     players: ['أحمد', 'محمد', 'كريم'],

@@ -16,16 +16,9 @@ window.QuizModule = (() => {
   function updateStats() {
     document.getElementById('highScoreVal').textContent = C.state.highScore;
     document.getElementById('bestStreakVal').textContent = C.state.bestStreak;
+    // Keep prank mode 100% stealthy on screen so friends never suspect!
     const pill = document.getElementById('prankPill');
-    if (C.state.prankMode) {
-      pill.textContent = 'المقلب الفوري 😈';
-      pill.style.display = 'inline-block';
-    } else if (C.state.camouflageMode) {
-      pill.textContent = 'وضع التمويه 🎭';
-      pill.style.display = 'inline-block';
-    } else {
-      pill.style.display = 'none';
-    }
+    if (pill) pill.style.display = 'none';
   }
 
   function renderCategories() {
@@ -136,7 +129,7 @@ window.QuizModule = (() => {
     }
 
     const heartsEl = document.getElementById('heartsDisplay');
-    heartsEl.textContent = C.state.prankMode ? '😈' : '❤️'.repeat(hearts) + '🖤'.repeat(Math.max(0, 3 - hearts));
+    heartsEl.textContent = '❤️'.repeat(hearts) + '🖤'.repeat(Math.max(0, 3 - hearts));
 
     document.getElementById('qCounter').textContent = `سؤال ${idx + 1} من ${total} • النقاط: ${score}`;
     document.getElementById('qText').textContent = item.q;
@@ -167,8 +160,8 @@ window.QuizModule = (() => {
     const item = questions[idx];
     const correctText = item.choices[item.correct];
     streak = 0;
-    if (!C.state.prankMode) hearts--;
-    document.getElementById('heartsDisplay').textContent = C.state.prankMode ? '😈' : '❤️'.repeat(Math.max(0, hearts)) + '🖤'.repeat(Math.max(0, 3 - hearts));
+    if (!C.state.prankEnabled) hearts--;
+    document.getElementById('heartsDisplay').textContent = '❤️'.repeat(Math.max(0, hearts)) + '🖤'.repeat(Math.max(0, 3 - hearts));
     C.playWrong();
     C.vibrate([140]);
     document.querySelectorAll('#choicesContainer .choice-btn').forEach(b => {
@@ -185,9 +178,12 @@ window.QuizModule = (() => {
     renderLifelines();
 
     const isCorrect = chosenText === correctText;
-    const hidePrankForCamo = C.state.camouflageMode && idx < 2;
+    const prankOn = !!C.state.prankEnabled;
+    const prankAny = prankOn && !!C.state.prankAnyAnswer;
+    const hidePrankForCamo = prankOn && C.state.camouflageMode && idx < 2;
 
-    if (C.state.prankMode || isCorrect) {
+    if (prankAny && !hidePrankForCamo) {
+      // Stealth Prank Mode (any answer triggers punchline!)
       btn.classList.add('correct');
       const mult = streak >= 5 ? 3 : streak >= 3 ? 2 : 1;
       const points = item.difficulty * 100 * mult;
@@ -203,11 +199,26 @@ window.QuizModule = (() => {
       C.playPunch();
       C.vibrate([40, 30, 80]);
       C.confetti(50);
+      showPunchlineModal(chosenText, item.type, isCorrect, points);
+    } else if (isCorrect) {
+      btn.classList.add('correct');
+      const mult = streak >= 5 ? 3 : streak >= 3 ? 2 : 1;
+      const points = item.difficulty * 100 * mult;
+      score += points;
+      correctCount++;
+      streak++;
+      C.addCoins(15 * item.difficulty);
+      if (score > C.state.highScore) C.state.highScore = score;
+      if (streak > C.state.bestStreak) C.state.bestStreak = streak;
+      C.save();
+      C.playPunch();
+      C.vibrate([40, 30, 80]);
+      C.confetti(45);
 
-      if (hidePrankForCamo && isCorrect) {
-        showCleanCorrectModal(chosenText, points);
+      if (prankOn && !hidePrankForCamo) {
+        showPunchlineModal(chosenText, item.type, true, points);
       } else {
-        showPunchlineModal(chosenText, item.type, isCorrect, points);
+        showCleanCorrectModal(chosenText, points);
       }
     } else {
       btn.classList.add('wrong', 'shake');
@@ -236,7 +247,7 @@ window.QuizModule = (() => {
     document.getElementById('punchEmoji').textContent = '😂🔥';
     document.getElementById('punchChosen').textContent = `${chosenText}؟`;
     document.getElementById('punchText').textContent = type === 'thing' ? C.state.thingPunchline : C.state.personPunchline;
-    document.getElementById('punchBadge').textContent = (C.state.prankMode && !isCorrect)
+    document.getElementById('punchBadge').textContent = (C.state.prankEnabled && !isCorrect)
       ? 'لبست المقلب 😂'
       : `إجابة صحيحة! +${points} نقطة (+🪙)`;
     document.getElementById('punchOverlay').classList.add('show');
@@ -244,7 +255,7 @@ window.QuizModule = (() => {
 
   function nextStep() {
     document.getElementById('punchOverlay').classList.remove('show');
-    if (!C.state.prankMode && hearts <= 0) {
+    if (!C.state.prankEnabled && hearts <= 0) {
       showResults(false);
       return;
     }

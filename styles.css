@@ -936,3 +936,55 @@ html, body {
 
 .screw-card.open { background: #141c38; }
 .screw-card:active { transform: scale(0.95); }
+
+/* ==================== PHASE 4: DIFFICULTY SELECTOR & CASINO AL-ALAB ==================== */
+.diff-selector {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.diff-mode-btn, .cas-tab-btn {
+  border: 1.5px solid var(--card-border);
+  background: var(--card);
+  color: var(--muted);
+  border-radius: 12px;
+  padding: 9px 4px;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.diff-mode-btn.active, .cas-tab-btn.active {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: var(--gold);
+  color: #fef08a;
+}
+
+.buzzer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.buzzer-btn {
+  border: none;
+  border-radius: 20px;
+  padding: 26px 12px;
+  font-size: 17px;
+  font-weight: 900;
+  font-family: inherit;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.buzzer-btn:active { transform: scale(0.94); }
+.buzzer-btn:disabled { opacity: 0.4; }
+.buzzer-btn.t1 { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+.buzzer-btn.t2 { background: linear-gradient(135deg, #dc2626, #991b1b); }

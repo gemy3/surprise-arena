@@ -17,7 +17,9 @@ window.ArenaCore = (() => {
     selectedCar: 0,
     ownedCars: [0],
     upgrades: { speed: 1, nitro: 1, handling: 1 },
-    knockoutWins: 0
+    knockoutWins: 0,
+    quizDifficulty: 'progressive', // '1' | '2' | '3' | 'progressive'
+    seenQuestions: []
   };
 
   let state = { ...defaultState };
@@ -184,6 +186,7 @@ window.ArenaCore = (() => {
     if (window.PartyModule && id !== 'partyBombScreen') window.PartyModule.stopBomb();
     if (window.RacingModule && id !== 'racePlayScreen') window.RacingModule.stop();
     if (window.KnockoutModule && id !== 'knockoutPlayScreen') window.KnockoutModule.stop();
+    if (window.CasinoModule && id !== 'casinoScreen') window.CasinoModule.stopTimer();
 
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const target = document.getElementById(id);

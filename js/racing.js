@@ -1,4 +1,4 @@
-// Surprise Arena - Turbo Arena (2D Racing vs AI + Car Garage & Upgrades)
+// Surprise Arena - Turbo Arena v4.0 (Overhauled Long-Track Arcade Racing + Curves + Boost Pads + Shield + Speedometer)
 window.RacingModule = (() => {
   const C = window.ArenaCore;
 
@@ -9,15 +9,23 @@ window.RacingModule = (() => {
     { id: 3, name: 'الوحش الذهبي', emoji: '👑', color: '#fbbf24', accent: '#b45309', price: 800, baseSpeed: 1.38 }
   ];
 
+  const TRACKS = [
+    { name: 'طريق الكورنيش الليلي 🌃', bg: '#070b1a', road: '#1e293b', border: '#38bdf8', grass: '#0f172a' },
+    { name: 'صحراء السباق الحارقة 🏜️', bg: '#1c1008', road: '#292524', border: '#f59e0b', grass: '#451a03' },
+    { name: 'حلبة النيون السريعة 💜', bg: '#0f051d', road: '#1e1b4b', border: '#ec4899', grass: '#1e1035' }
+  ];
+
   let rafId = null;
   let running = false;
   let keys = { left: false, right: false, nitro: false };
   let player = null;
   let rivals = [];
-  let roadCoins = [];
-  let raceLen = 4000;
+  let items = []; // coins, boost pads, shields
+  let raceLen = 14000;
   let roadOffset = 0;
   let collectedCoins = 0;
+  let shakeFrames = 0;
+  let currentTrack = TRACKS[0];
 
   function renderGarage() {
     document.getElementById('raceLevelBadge').textContent = `المستوى ${C.state.raceLevel}`;
@@ -100,6 +108,11 @@ window.RacingModule = (() => {
     C.showScreen('raceGarageScreen');
   }
 
+  // Smooth road curve center offset based on distance
+  function roadCurveX(dist) {
+    return Math.sin(dist * 0.00085) * 34 + Math.cos(dist * 0.00037) * 18;
+  }
+
   function startRace() {
     C.showScreen('racePlayScreen');
     document.getElementById('raceEndOverlay').classList.remove('show');
@@ -110,46 +123,54 @@ window.RacingModule = (() => {
     const up = C.state.upgrades;
     const lv = C.state.raceLevel;
 
-    raceLen = 4200 + lv * 650;
+    currentTrack = TRACKS[(lv - 1) % TRACKS.length];
+    // Much longer, exciting 3-sector race!
+    raceLen = 13500 + lv * 2200;
     collectedCoins = 0;
     roadOffset = 0;
+    shakeFrames = 0;
     keys = { left: false, right: false, nitro: false };
 
     player = {
-      x: W / 2,
-      y: H - 95,
-      w: 36,
-      h: 64,
+      relX: 0, // relative to road center (-105..+105)
+      y: H - 96,
+      w: 34,
+      h: 62,
       dist: 0,
       speed: 0,
-      maxSpeed: (7.4 + up.speed * 0.55) * carSpec.baseSpeed,
-      handling: 4.5 + up.handling * 0.65,
+      maxSpeed: (9.2 + up.speed * 0.65) * carSpec.baseSpeed,
+      handling: 4.8 + up.handling * 0.72,
       nitro: 100,
-      nitroPower: 2.8 + up.nitro * 0.45,
+      nitroPower: 4.2 + up.nitro * 0.55,
+      boostTimer: 0,
+      shieldTimer: 0,
+      tilt: 0,
       color: carSpec.color,
       accent: carSpec.accent
     };
 
-    const rivalColors = ['#22c55e', '#f97316', '#a855f7'];
-    const rivalNames = ['أبو تريكة', 'الزعيم', 'تيربو'];
+    const rivalColors = ['#22c55e', '#f97316', '#a855f7', '#06b6d4', '#e11d48'];
     rivals = rivalColors.map((col, i) => ({
-      name: rivalNames[i],
-      x: 75 + i * 105,
-      targetX: 75 + i * 105,
-      w: 36,
-      h: 64,
-      dist: 80 + i * 65,
-      baseSpeed: 6.4 + lv * 0.45 + i * 0.32,
-      speed: 6.4 + lv * 0.45,
+      relX: -85 + i * 42,
+      targetRelX: -85 + i * 42,
+      w: 34,
+      h: 60,
+      dist: 160 + i * 190,
+      baseSpeed: 8.2 + lv * 0.48 + i * 0.28,
+      speed: 8.2 + lv * 0.48,
       color: col,
-      laneTimer: 40 + i * 30
+      laneTimer: 35 + i * 25
     }));
 
-    roadCoins = [];
-    for (let d = 350; d < raceLen - 250; d += 260) {
-      roadCoins.push({
+    // Populate coins, boost pads, and shields along the long track
+    items = [];
+    for (let d = 400; d < raceLen - 350; d += 290) {
+      const r = Math.random();
+      const type = r < 0.14 ? 'boost' : r < 0.22 ? 'shield' : 'coin';
+      items.push({
+        type,
         dist: d,
-        x: 65 + Math.random() * (W - 130),
+        relX: (Math.random() - 0.5) * 190,
         taken: false
       });
     }
@@ -163,9 +184,21 @@ window.RacingModule = (() => {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
   }
 
-  function drawCar(ctx, x, y, w, h, color, accent, isNitro = false) {
+  function drawCar(ctx, x, y, w, h, color, accent, isNitro, hasShield, tilt = 0) {
     ctx.save();
     ctx.translate(x, y);
+    ctx.rotate(tilt);
+
+    if (hasShield) {
+      ctx.beginPath();
+      ctx.arc(0, 0, h * 0.68, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.stroke();
+    }
+
     // Shadow
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.beginPath();
@@ -177,16 +210,23 @@ window.RacingModule = (() => {
       ctx.fillStyle = '#f97316';
       ctx.beginPath();
       ctx.moveTo(-10, h / 2);
-      ctx.lineTo(0, h / 2 + 20 + Math.random() * 14);
+      ctx.lineTo(0, h / 2 + 24 + Math.random() * 16);
       ctx.lineTo(10, h / 2);
       ctx.fill();
-      ctx.fillStyle = '#fde047';
+      ctx.fillStyle = '#fef08a';
       ctx.beginPath();
       ctx.moveTo(-5, h / 2);
-      ctx.lineTo(0, h / 2 + 12 + Math.random() * 8);
+      ctx.lineTo(0, h / 2 + 14 + Math.random() * 8);
       ctx.lineTo(5, h / 2);
       ctx.fill();
     }
+
+    // Tires
+    ctx.fillStyle = '#090d1f';
+    ctx.fillRect(-w / 2 - 3, -h / 2 + 9, 4, 14);
+    ctx.fillRect(w / 2 - 1, -h / 2 + 9, 4, 14);
+    ctx.fillRect(-w / 2 - 3, h / 2 - 22, 4, 14);
+    ctx.fillRect(w / 2 - 1, h / 2 - 22, 4, 14);
 
     // Body
     ctx.fillStyle = color;
@@ -194,14 +234,14 @@ window.RacingModule = (() => {
     ctx.roundRect(-w / 2, -h / 2, w, h, 10);
     ctx.fill();
 
-    // Hood stripe
+    // Center stripe
     ctx.fillStyle = accent;
-    ctx.fillRect(-5, -h / 2 + 3, 10, h - 6);
+    ctx.fillRect(-4.5, -h / 2 + 3, 9, h - 6);
 
     // Windshield
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
-    ctx.roundRect(-w / 2 + 5, -h / 2 + 13, w - 10, 16, 4);
+    ctx.roundRect(-w / 2 + 5, -h / 2 + 13, w - 10, 15, 4);
     ctx.fill();
 
     // Headlights
@@ -217,150 +257,218 @@ window.RacingModule = (() => {
     const ctx = canvas.getContext('2d');
     const W = canvas.width;
     const H = canvas.height;
-    const roadLeft = 36;
-    const roadRight = W - 36;
+    const roadHalfW = 122;
 
     // Player physics
-    const usingNitro = keys.nitro && player.nitro > 4;
-    if (usingNitro) {
-      player.nitro = Math.max(0, player.nitro - 1.3);
-    } else {
-      player.nitro = Math.min(100, player.nitro + 0.25);
-    }
-    const targetSpeed = player.maxSpeed + (usingNitro ? player.nitroPower : 0);
-    player.speed += (targetSpeed - player.speed) * 0.08;
-    player.dist += player.speed;
-    roadOffset = (roadOffset + player.speed * 1.8) % 60;
+    if (player.boostTimer > 0) player.boostTimer--;
+    if (player.shieldTimer > 0) player.shieldTimer--;
 
-    if (keys.left) player.x -= player.handling;
-    if (keys.right) player.x += player.handling;
-    player.x = Math.max(roadLeft + player.w / 2 + 4, Math.min(roadRight - player.w / 2 - 4, player.x));
+    const usingNitro = (keys.nitro && player.nitro > 3) || player.boostTimer > 0;
+    if (keys.nitro && player.nitro > 3) player.nitro = Math.max(0, player.nitro - 1.15);
+    else player.nitro = Math.min(100, player.nitro + 0.32);
+
+    const extra = (keys.nitro && player.nitro > 3 ? player.nitroPower : 0) + (player.boostTimer > 0 ? 3.8 : 0);
+    const targetSpeed = player.maxSpeed + extra;
+    player.speed += (targetSpeed - player.speed) * 0.07;
+    player.dist += player.speed;
+    roadOffset = (roadOffset + player.speed * 2.1) % 60;
+
+    let steer = 0;
+    if (keys.left) steer = -1;
+    if (keys.right) steer = 1;
+    player.relX += steer * player.handling;
+    player.relX = Math.max(-roadHalfW + 22, Math.min(roadHalfW - 22, player.relX));
+    player.tilt += (steer * 0.14 - player.tilt) * 0.2;
+
+    const pRoadCenter = W / 2 + roadCurveX(player.dist);
+    const px = pRoadCenter + player.relX;
 
     // Rivals AI & collisions
     rivals.forEach(r => {
       r.laneTimer--;
       if (r.laneTimer <= 0) {
-        r.laneTimer = 55 + Math.floor(Math.random() * 80);
-        r.targetX = roadLeft + 32 + Math.random() * (roadRight - roadLeft - 64);
+        r.laneTimer = 45 + Math.floor(Math.random() * 75);
+        r.targetRelX = (Math.random() - 0.5) * (roadHalfW * 1.6);
       }
-      r.x += (r.targetX - r.x) * 0.04;
-      // Rubber-banding slightly so races stay exciting
+      r.relX += (r.targetRelX - r.relX) * 0.045;
       const diff = player.dist - r.dist;
-      const adj = diff > 250 ? 0.55 : diff < -250 ? -0.35 : 0;
-      r.speed += (r.baseSpeed + adj - r.speed) * 0.05;
+      const rubber = diff > 360 ? 0.85 : diff < -360 ? -0.45 : 0;
+      r.speed += (r.baseSpeed + rubber - r.speed) * 0.05;
       r.dist += r.speed;
 
-      // Screen Y relative to player
-      const ry = player.y - (r.dist - player.dist) * 1.15;
-      if (Math.abs(ry - player.y) < 52 && Math.abs(r.x - player.x) < 32) {
-        // Bump!
-        const push = player.x < r.x ? -1 : 1;
-        player.x += push * 10;
-        r.x -= push * 10;
-        player.speed *= 0.86;
-        C.vibrate([30]);
-        C.playTone(180, 0.07, 'sawtooth', 0.1);
+      const ry = player.y - (r.dist - player.dist) * 1.1;
+      const rx = W / 2 + roadCurveX(r.dist) + r.relX;
+      if (Math.abs(ry - player.y) < 52 && Math.abs(rx - px) < 31) {
+        const push = player.relX < r.relX ? -1 : 1;
+        if (player.shieldTimer > 0) {
+          r.relX -= push * 26;
+          r.speed *= 0.65;
+          C.playTone(760, 0.08);
+        } else {
+          player.relX += push * 13;
+          r.relX -= push * 10;
+          player.speed *= 0.82;
+          shakeFrames = 8;
+          C.vibrate([35]);
+          C.playTone(170, 0.08, 'sawtooth', 0.11);
+        }
       }
     });
 
-    // Coins pickup
-    roadCoins.forEach(coin => {
-      if (coin.taken) return;
-      const cy = player.y - (coin.dist - player.dist) * 1.15;
-      if (Math.abs(cy - player.y) < 38 && Math.abs(coin.x - player.x) < 30) {
-        coin.taken = true;
-        collectedCoins += 10;
-        player.nitro = Math.min(100, player.nitro + 18);
-        C.playTone(960, 0.08, 'sine', 0.12);
+    // Items pickup
+    items.forEach(it => {
+      if (it.taken) return;
+      const iy = player.y - (it.dist - player.dist) * 1.1;
+      const ix = W / 2 + roadCurveX(it.dist) + it.relX;
+      if (Math.abs(iy - player.y) < 38 && Math.abs(ix - px) < 30) {
+        it.taken = true;
+        if (it.type === 'coin') {
+          collectedCoins += 10;
+          player.nitro = Math.min(100, player.nitro + 12);
+          C.playTone(960, 0.07, 'sine', 0.11);
+        } else if (it.type === 'boost') {
+          player.boostTimer = 75;
+          C.playPunch();
+          C.vibrate([30]);
+        } else if (it.type === 'shield') {
+          player.shieldTimer = 240;
+          C.playTone(720, 0.14, 'triangle', 0.14);
+        }
       }
     });
 
-    // Draw Road
-    ctx.fillStyle = '#0b1021';
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(roadLeft, 0, roadRight - roadLeft, H);
-
-    // Neon road borders
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(roadLeft - 5, 0, 5, H);
-    ctx.fillRect(roadRight, 0, 5, H);
-
-    // Lane dashes
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([28, 32]);
-    ctx.lineDashOffset = -roadOffset;
-    const laneW = (roadRight - roadLeft) / 3;
-    for (let l = 1; l <= 2; l++) {
-      ctx.beginPath();
-      ctx.moveTo(roadLeft + laneW * l, 0);
-      ctx.lineTo(roadLeft + laneW * l, H);
-      ctx.stroke();
+    // Render with optional screen shake
+    ctx.save();
+    if (shakeFrames > 0) {
+      shakeFrames--;
+      ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
     }
-    ctx.setLineDash([]);
+
+    ctx.fillStyle = currentTrack.grass;
+    ctx.fillRect(0, 0, W, H);
+
+    // Draw curved road in horizontal slices for real arcade curve feel!
+    const sliceH = 12;
+    for (let y = 0; y < H; y += sliceH) {
+      const worldD = player.dist + (player.y - y) / 1.1;
+      const cx = W / 2 + roadCurveX(worldD);
+      const isAlt = Math.floor(worldD / 45) % 2 === 0;
+
+      // Road asphalt
+      ctx.fillStyle = currentTrack.road;
+      ctx.fillRect(cx - roadHalfW, y, roadHalfW * 2, sliceH + 1);
+
+      // Alternating racing curbs
+      ctx.fillStyle = isAlt ? currentTrack.border : '#f8fafc';
+      ctx.fillRect(cx - roadHalfW - 6, y, 6, sliceH + 1);
+      ctx.fillRect(cx + roadHalfW, y, 6, sliceH + 1);
+
+      // Lane markers
+      if (isAlt) {
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(cx - roadHalfW / 3, y, 3, sliceH);
+        ctx.fillRect(cx + roadHalfW / 3, y, 3, sliceH);
+      }
+    }
+
+    // Speed lines when nitro active
+    if (usingNitro) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        const lx = Math.random() * W;
+        const ly = Math.random() * H;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx, ly + 42);
+        ctx.stroke();
+      }
+    }
 
     // Finish Line
-    const finishY = player.y - (raceLen - player.dist) * 1.15;
-    if (finishY > -40 && finishY < H + 40) {
+    const finishY = player.y - (raceLen - player.dist) * 1.1;
+    if (finishY > -30 && finishY < H + 30) {
+      const fcx = W / 2 + roadCurveX(raceLen);
+      const cell = (roadHalfW * 2) / 12;
       for (let i = 0; i < 12; i++) {
         ctx.fillStyle = i % 2 === 0 ? '#fff' : '#000';
-        ctx.fillRect(roadLeft + i * ((roadRight - roadLeft) / 12), finishY - 12, (roadRight - roadLeft) / 12, 12);
+        ctx.fillRect(fcx - roadHalfW + i * cell, finishY - 12, cell, 12);
         ctx.fillStyle = i % 2 === 0 ? '#000' : '#fff';
-        ctx.fillRect(roadLeft + i * ((roadRight - roadLeft) / 12), finishY, (roadRight - roadLeft) / 12, 12);
+        ctx.fillRect(fcx - roadHalfW + i * cell, finishY, cell, 12);
       }
     }
 
-    // Draw Coins
-    roadCoins.forEach(coin => {
-      if (coin.taken) return;
-      const cy = player.y - (coin.dist - player.dist) * 1.15;
-      if (cy > -20 && cy < H + 20) {
+    // Draw Items
+    items.forEach(it => {
+      if (it.taken) return;
+      const iy = player.y - (it.dist - player.dist) * 1.1;
+      if (iy < -24 || iy > H + 24) return;
+      const ix = W / 2 + roadCurveX(it.dist) + it.relX;
+      if (it.type === 'coin') {
         ctx.beginPath();
-        ctx.arc(coin.x, cy, 11, 0, Math.PI * 2);
+        ctx.arc(ix, iy, 10, 0, Math.PI * 2);
         ctx.fillStyle = '#fbbf24';
         ctx.fill();
-        ctx.lineWidth = 2;
         ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else if (it.type === 'boost') {
+        ctx.fillStyle = '#ec4899';
+        ctx.beginPath();
+        ctx.moveTo(ix, iy - 14);
+        ctx.lineTo(ix - 13, iy + 8);
+        ctx.lineTo(ix + 13, iy + 8);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(ix, iy, 12, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
         ctx.stroke();
       }
     });
 
     // Draw Rivals
     rivals.forEach(r => {
-      const ry = player.y - (r.dist - player.dist) * 1.15;
+      const ry = player.y - (r.dist - player.dist) * 1.1;
       if (ry > -80 && ry < H + 80) {
-        drawCar(ctx, r.x, ry, r.w, r.h, r.color, '#0f172a', false);
+        const rx = W / 2 + roadCurveX(r.dist) + r.relX;
+        drawCar(ctx, rx, ry, r.w, r.h, r.color, '#0f172a', false, false, 0);
       }
     });
 
     // Draw Player
-    drawCar(ctx, player.x, player.y, player.w, player.h, player.color, player.accent, usingNitro);
+    drawCar(ctx, px, player.y, player.w, player.h, player.color, player.accent, usingNitro, player.shieldTimer > 0, player.tilt);
+    ctx.restore();
 
     // HUD
     let rank = 1;
     rivals.forEach(r => { if (r.dist > player.dist) rank++; });
     const pct = Math.min(100, Math.floor((player.dist / raceLen) * 100));
-    document.getElementById('racePosHud').textContent = `المركز: #${rank} من 4`;
-    document.getElementById('raceProgHud').textContent = `${pct}%`;
+    const kmh = Math.round(player.speed * 22);
+    const lap = Math.min(3, Math.floor((player.dist / raceLen) * 3) + 1);
+    document.getElementById('racePosHud').textContent = `#${rank}/6 • لفة ${lap}/3`;
+    document.getElementById('raceProgHud').textContent = `${kmh} km/h (${pct}%)`;
     document.getElementById('raceNitroHud').textContent = `🔥 ${Math.floor(player.nitro)}%`;
 
-    // Check Finish
     if (player.dist >= raceLen) {
       stop();
-      const reward = (rank === 1 ? 120 : rank === 2 ? 75 : rank === 3 ? 45 : 25) + collectedCoins;
+      const reward = (rank === 1 ? 160 : rank === 2 ? 100 : rank === 3 ? 65 : 30) + collectedCoins;
       C.addCoins(reward);
       if (rank === 1) {
         C.state.raceLevel++;
         C.save();
         C.playPunch();
-        C.confetti(70);
+        C.confetti(80);
       } else {
         C.playTone(440, 0.25);
       }
-      document.getElementById('raceEndEmoji').textContent = rank === 1 ? '🏆🔥' : rank === 2 ? '🥈' : '🏎️';
-      document.getElementById('raceEndTitle').textContent = rank === 1 ? 'المركز الأول! بطل السباق!' : `خلصت السباق في المركز #${rank}`;
-      document.getElementById('raceEndSub').textContent = `كسبت +${reward} عملة 🪙 ${rank === 1 ? 'وفتحت المستوى اللي بعده!' : '— طوّر عربيتك من الجراج وحاول تاني!'}`;
+      document.getElementById('raceEndEmoji').textContent = rank === 1 ? '🏆🔥' : rank <= 3 ? '🥈' : '🏎️';
+      document.getElementById('raceEndTitle').textContent = rank === 1 ? 'بطل الحلبة — المركز الأول!' : `خلصت السباق في المركز #${rank} من 6`;
+      document.getElementById('raceEndSub').textContent = `${currentTrack.name} • كسبت +${reward} عملة 🪙`;
       document.getElementById('raceEndOverlay').classList.add('show');
       return;
     }
@@ -376,7 +484,6 @@ window.RacingModule = (() => {
       openGarage();
     });
 
-    // Touch & mouse hold controls
     const bindHold = (id, key) => {
       const el = document.getElementById(id);
       const on = e => { e.preventDefault(); keys[key] = true; };
@@ -392,14 +499,15 @@ window.RacingModule = (() => {
     bindHold('raceRightBtn', 'right');
     bindHold('raceNitroBtn', 'nitro');
 
-    // Direct drag steering on canvas
     const canvas = document.getElementById('raceCanvas');
     canvas.addEventListener('touchmove', e => {
       if (!running || !player) return;
       e.preventDefault();
       const rect = canvas.getBoundingClientRect();
       const tx = (e.touches[0].clientX - rect.left) * (canvas.width / rect.width);
-      player.x += (tx - player.x) * 0.25;
+      const roadC = canvas.width / 2 + roadCurveX(player.dist);
+      const desiredRel = Math.max(-100, Math.min(100, tx - roadC));
+      player.relX += (desiredRel - player.relX) * 0.28;
     }, { passive: false });
 
     window.addEventListener('keydown', e => {

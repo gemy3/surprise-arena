@@ -16,6 +16,15 @@ window.QuizModule = (() => {
   function updateStats() {
     document.getElementById('highScoreVal').textContent = C.state.highScore;
     document.getElementById('bestStreakVal').textContent = C.state.bestStreak;
+    const total = window.TOTAL_QUESTIONS_COUNT || 1000;
+    const seen = (C.state.seenQuestions || []).length;
+    const bankEl = document.getElementById('quizBankProgress');
+    if (bankEl) bankEl.textContent = `بنك الأسئلة: ${seen} / ${total} سؤال`;
+    // Sync difficulty pills
+    const curDiff = C.state.quizDifficulty || 'progressive';
+    document.querySelectorAll('.diff-mode-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.diff === curDiff);
+    });
     // Keep prank mode 100% stealthy on screen so friends never suspect!
     const pill = document.getElementById('prankPill');
     if (pill) pill.style.display = 'none';
@@ -40,22 +49,44 @@ window.QuizModule = (() => {
     });
   }
 
+  function pickUnseen(list, count) {
+    const seenSet = new Set(C.state.seenQuestions || []);
+    const unseen = C.shuffle(list.filter(q => !seenSet.has(q.id)));
+    if (unseen.length >= count) return unseen.slice(0, count);
+    // If category exhausted, top up from shuffled seen questions
+    const fallback = C.shuffle(list.filter(q => seenSet.has(q.id)));
+    return unseen.concat(fallback).slice(0, count);
+  }
+
   function buildRound(catId) {
     let pool = [];
     if (catId === 'mix') {
       Object.values(window.QUESTIONS).forEach(list => { pool = pool.concat(list); });
-      return [
-        ...C.shuffle(pool.filter(q => q.difficulty === 1)).slice(0, 4),
-        ...C.shuffle(pool.filter(q => q.difficulty === 2)).slice(0, 4),
-        ...C.shuffle(pool.filter(q => q.difficulty === 3)).slice(0, 4)
-      ];
+    } else {
+      pool = window.QUESTIONS[catId] || [];
     }
-    pool = window.QUESTIONS[catId] || [];
+
+    const mode = C.state.quizDifficulty || 'progressive';
+    if (mode === '1' || mode === '2' || mode === '3') {
+      const target = Number(mode);
+      const filtered = pool.filter(q => q.difficulty === target);
+      return pickUnseen(filtered.length >= 6 ? filtered : pool, 12);
+    }
+    // Progressive: 4 Easy -> 4 Medium -> 4 Hard
     return [
-      ...C.shuffle(pool.filter(q => q.difficulty === 1)).slice(0, 4),
-      ...C.shuffle(pool.filter(q => q.difficulty === 2)).slice(0, 4),
-      ...C.shuffle(pool.filter(q => q.difficulty === 3)).slice(0, 4)
+      ...pickUnseen(pool.filter(q => q.difficulty === 1), 4),
+      ...pickUnseen(pool.filter(q => q.difficulty === 2), 4),
+      ...pickUnseen(pool.filter(q => q.difficulty === 3), 4)
     ];
+  }
+
+  function markSeen(item) {
+    if (!item || !item.id) return;
+    if (!C.state.seenQuestions) C.state.seenQuestions = [];
+    if (!C.state.seenQuestions.includes(item.id)) {
+      C.state.seenQuestions.push(item.id);
+      C.save();
+    }
   }
 
   function startCategory(cat) {
@@ -176,6 +207,7 @@ window.QuizModule = (() => {
     locked = true;
     stopTimer();
     renderLifelines();
+    markSeen(item);
 
     const isCorrect = chosenText === correctText;
     const prankOn = !!C.state.prankEnabled;
@@ -324,6 +356,14 @@ window.QuizModule = (() => {
     document.getElementById('llSkipBtn').addEventListener('click', useSkip);
     document.getElementById('llTimeBtn').addEventListener('click', useExtraTime);
     document.getElementById('playAgainBtn').addEventListener('click', () => { if (currentCat) startCategory(currentCat); });
+    document.querySelectorAll('.diff-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        C.state.quizDifficulty = btn.dataset.diff;
+        C.save();
+        C.playTone(680, 0.07);
+        updateStats();
+      });
+    });
   }
 
   return { init, updateStats, stopTimer };

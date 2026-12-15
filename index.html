@@ -40,6 +40,15 @@
       </div>
 
       <div class="hub-grid">
+        <button class="hub-card wide" id="goLiveRoomsBtn" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);">
+          <div class="hub-icon">🌐</div>
+          <div>
+            <div class="hub-title">غرف القهوة لايف (كل واحد على موبايله!)</div>
+            <div class="hub-sub">كلاود محلي بكود 4 أرقام • أندرويد + آيفون مع بعض: أسئلة لايف، جرس كازينو، تصويت مين فينا!</div>
+            <span class="hub-tag">مالتي بلاير لايف 🔥📱</span>
+          </div>
+        </button>
+
         <button class="hub-card wide" id="goQuizHubBtn" style="background:linear-gradient(135deg,#f59e0b,#be185d);">
           <div class="hub-icon">🧠</div>
           <div>
@@ -126,7 +135,7 @@
       </div>
 
       <div class="coming-soon-strip">
-        <span>🌐 <strong>المرحلة 3 (قريباً):</strong> غرف أونلاين بكود عشان تلعبوا كل الألعاب دي لايف كل واحد من موبايله!</span>
+        <span>⚡ <strong>كلاود القهوة شغّال!</strong> افتح غرفة من فوق وادّي صحابك الكود عشان يلعبوا معاك كل واحد من موبايله (أندرويد + آيفون).</span>
       </div>
     </section>
 
@@ -563,6 +572,110 @@
       </div>
       <button class="secondary-btn" id="casSkipBuzzBtn">التحدي اللي بعده 🔄</button>
     </section>
+
+    <!-- ==================== 13. LIVE CAFE ROOMS (MULTI-PHONE P2P) ==================== -->
+    <section id="liveRoomsScreen" class="screen">
+      <div class="top-bar" style="margin-bottom:10px;">
+        <div class="brand">
+          <button class="icon-btn" data-nav="hubScreen">↩️</button>
+          <div>
+            <h1>غرف القهوة لايف 🌐</h1>
+            <p>كل واحد على موبايله (أندرويد + آيفون)</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="liveStatus" style="text-align:center;font-size:12.5px;font-weight:700;color:#6ee7b7;margin-bottom:10px;min-height:18px;"></div>
+
+      <!-- Connect / Create View -->
+      <div id="liveConnectView">
+        <div class="panel">
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;">اسمك في الغرفة:</div>
+          <input type="text" id="liveMyName" class="text-input" placeholder="اكتب اسمك..." maxlength="14" />
+        </div>
+
+        <div class="panel" style="border-color:rgba(14,165,233,0.45);">
+          <div style="font-size:15px;font-weight:900;margin-bottom:6px;">👑 اعمل غرفة جديدة للقهوة</div>
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:12px;">هتطلعلك كود من 4 أرقام تدّيه لصحابك عشان يدخلوا معاك</div>
+          <button class="primary-btn" id="liveCreateBtn">إنشاء غرفة جديدة 🔥</button>
+        </div>
+
+        <div class="panel" style="border-color:rgba(16,185,129,0.45);">
+          <div style="font-size:15px;font-weight:900;margin-bottom:8px;">📱 ادخل غرفة صاحبك بكود</div>
+          <div style="display:flex;gap:8px;">
+            <input type="tel" id="liveJoinCode" class="text-input" placeholder="كود 4 أرقام (مثال: 4829)" maxlength="4" style="text-align:center;font-size:18px;font-weight:900;letter-spacing:4px;" />
+            <button class="small-next-btn" id="liveJoinBtn" style="padding:0 18px;font-size:14px;">دخول</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inside Room View -->
+      <div id="liveRoomView" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span class="badge" id="liveRoomCodeBadge" style="color:#fbbf24;font-size:14px;padding:6px 14px;">كود الغرفة: ----</span>
+          <button class="small-next-btn" id="liveLeaveBtn" style="background:#ef4444;color:#fff;">خروج</button>
+        </div>
+
+        <div class="panel" style="padding:10px 12px;margin-bottom:10px;">
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">👥 اللاعبين المتصلين والترتيب لايف:</div>
+          <div id="livePlayersList"></div>
+        </div>
+
+        <!-- Host Game Switcher -->
+        <div id="liveHostControls" style="display:none;margin-bottom:12px;">
+          <div style="font-size:12px;color:#fde68a;font-weight:800;margin-bottom:6px;">👑 تحكم الهوست — اختار لعبة القعدة:</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            <button class="small-next-btn" id="liveStartQuizBtn" style="padding:10px 4px;">🧠 أسئلة لايف</button>
+            <button class="small-next-btn" id="liveStartBuzzerBtn" style="padding:10px 4px;background:#ec4899;color:#fff;">🔔 جرس كازينو</button>
+            <button class="small-next-btn" id="liveStartVoteBtn" style="padding:10px 4px;background:#38bdf8;color:#090d1f;">🫵 مين فينا</button>
+          </div>
+        </div>
+
+        <!-- Live Game 1: Quiz -->
+        <div id="liveQuizArea" style="display:none;">
+          <div id="liveQuizProgress" style="text-align:center;font-size:12px;color:#38bdf8;margin-bottom:8px;"></div>
+          <div class="question-box" style="min-height:110px;margin-bottom:10px;">
+            <h2 class="q-text" id="liveQuizQ" style="font-size:18px;">...</h2>
+            <div id="liveQuizAnswerReveal" style="display:none;margin-top:8px;color:#6ee7b7;font-weight:900;"></div>
+          </div>
+          <div class="choices" id="liveQuizChoices"></div>
+          <div id="liveQuizHostBtns" style="display:none;gap:8px;margin-top:12px;">
+            <button class="secondary-btn" id="liveQuizRevealBtn" style="flex:1;margin-top:0;">👀 اكشف الإجابة</button>
+            <button class="primary-btn" id="liveQuizNextBtn" style="flex:1;">السؤال اللي بعده ⬅️</button>
+          </div>
+        </div>
+
+        <!-- Live Game 2: Multi-Phone Buzzer -->
+        <div id="liveBuzzerArea" style="display:none;text-align:center;">
+          <div id="liveBuzzWinnerText" style="font-size:15px;font-weight:900;margin-bottom:8px;"></div>
+          <div class="question-box" style="min-height:130px;margin-bottom:12px;">
+            <span class="badge" id="liveBuzzTag" style="color:#fbbf24;margin-bottom:6px;">🔔</span>
+            <div id="liveBuzzBig" style="display:none;font-weight:900;margin:4px 0;"></div>
+            <h2 class="q-text" id="liveBuzzQ" style="font-size:18px;">...</h2>
+            <div id="liveBuzzHostAns" style="display:none;margin-top:8px;color:#6ee7b7;font-size:14px;font-weight:800;"></div>
+          </div>
+          <button class="buzzer-btn t2" id="liveMyBuzzerBtn" style="width:100%;padding:32px;font-size:24px;">🔔 ادوس الجرس!!</button>
+          <div id="liveBuzzHostJudge" style="display:none;gap:8px;margin-top:12px;">
+            <button class="primary-btn" id="liveBuzzRightBtn" style="flex:1;background:#10b981;color:#fff;">✅ صح (+100)</button>
+            <button class="primary-btn" id="liveBuzzWrongBtn" style="flex:1;background:#ef4444;color:#fff;">❌ غلط (-50)</button>
+          </div>
+        </div>
+
+        <!-- Live Game 3: Secret Most Likely Voting -->
+        <div id="liveVoteArea" style="display:none;">
+          <div id="liveVoteStatus" style="text-align:center;font-size:12.5px;color:#fde68a;margin-bottom:8px;"></div>
+          <div class="question-box" style="min-height:100px;margin-bottom:10px;">
+            <h2 class="q-text" id="liveVoteQ" style="font-size:18px;">...</h2>
+          </div>
+          <div class="choices" id="liveVoteChoices"></div>
+          <div id="liveVoteResults" style="display:none;margin-top:12px;"></div>
+          <div id="liveVoteHostBtns" style="display:none;gap:8px;margin-top:12px;">
+            <button class="primary-btn" id="liveVoteRevealBtn" style="flex:1;background:#10b981;color:#fff;">👀 اكشف التصويت</button>
+            <button class="secondary-btn" id="liveVoteNextBtn" style="flex:1;margin-top:0;">سؤال تاني 🔄</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- ==================== OVERLAYS & MODALS ==================== -->
@@ -668,6 +781,7 @@
   </div>
 
   <!-- Scripts -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <script src="data/questions.js"></script>
   <script src="data/questions-mega.js"></script>
   <script src="data/casino-data.js"></script>
@@ -682,6 +796,7 @@
   <script src="js/screw.js"></script>
   <script src="js/tawla.js"></script>
   <script src="js/casino.js"></script>
+  <script src="js/live-rooms.js"></script>
   <script>
     (function bootstrap() {
       const C = window.ArenaCore;
@@ -694,9 +809,11 @@
       window.ScrewModule.init();
       window.TawlaModule.init();
       window.CasinoModule.init();
+      window.LiveRoomsModule.init();
       C.syncCoinsUI();
 
       // Hub Navigation
+      document.getElementById('goLiveRoomsBtn').addEventListener('click', () => window.LiveRoomsModule.open());
       document.getElementById('goQuizHubBtn').addEventListener('click', () => {
         window.QuizModule.updateStats();
         C.showScreen('quizHomeScreen');

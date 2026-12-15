@@ -1,4 +1,4 @@
-const CACHE_NAME = 'surprise-arena-v6.3';
+const CACHE_NAME = 'surprise-arena-v6.4';
 const ASSETS = [
   './',
   './index.html',

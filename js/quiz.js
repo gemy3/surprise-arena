@@ -33,12 +33,38 @@ window.QuizModule = (() => {
   function renderCategories() {
     const grid = document.getElementById('categoriesGrid');
     grid.innerHTML = '';
-    window.CATEGORIES.forEach(cat => {
+    // Put the merged "All-in-One" Mega Mix first as a full-width hero card!
+    const totalAll = window.TOTAL_QUESTIONS_COUNT || 1200;
+    const mixCat = window.CATEGORIES.find(c => c.id === 'mix');
+    if (mixCat) {
+      const hero = document.createElement('button');
+      hero.className = 'cat-card';
+      hero.style.gridColumn = 'span 2';
+      hero.style.background = 'linear-gradient(135deg, #ef4444, #f59e0b, #be185d)';
+      hero.style.minHeight = '98px';
+      hero.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="cat-icon" style="font-size:36px;">🔥</div>
+          <div>
+            <div class="cat-name" style="font-size:17px;">التحدي الشامل (كل الأسئلة مدمجة)</div>
+            <div class="cat-sub">+${totalAll} سؤال متنوع بدون تكرار: كورة، أعلام، معكوس، تاريخ، فن، ذكاء، ألعاب</div>
+          </div>
+        </div>
+      `;
+      hero.addEventListener('click', () => startCategory(mixCat));
+      grid.appendChild(hero);
+    }
+
+    window.CATEGORIES.filter(c => c.id !== 'mix').forEach(cat => {
+      const cnt = (window.QUESTIONS[cat.id] || []).length;
       const btn = document.createElement('button');
       btn.className = 'cat-card';
       btn.style.background = cat.gradient;
       btn.innerHTML = `
-        <div class="cat-icon">${cat.icon}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="cat-icon">${cat.icon}</div>
+          <span class="badge" style="background:rgba(0,0,0,0.28);border:none;font-size:10.5px;">${cnt} سؤال</span>
+        </div>
         <div>
           <div class="cat-name">${cat.name}</div>
           <div class="cat-sub">${cat.subtitle}</div>

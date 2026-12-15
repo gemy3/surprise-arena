@@ -1,4 +1,4 @@
-const CACHE_NAME = 'surprise-arena-v4.0';
+const CACHE_NAME = 'surprise-arena-v5.0';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './manifest.json',
   './data/questions.js',
   './data/questions-mega.js',
+  './data/casino-data.js',
   './data/party-data.js',
   './js/core.js',
   './js/quiz.js',

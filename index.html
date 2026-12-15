@@ -43,8 +43,8 @@
         <button class="hub-card wide" id="goQuizHubBtn" style="background:linear-gradient(135deg,#f59e0b,#be185d);">
           <div class="hub-icon">🧠</div>
           <div>
-            <div class="hub-title">الأسئلة والمقالب (+1070 سؤال)</div>
-            <div class="hub-sub">10 أقسام بدون تكرار • اختيار الصعوبة • مؤقت • وسائل مساعدة</div>
+            <div class="hub-title">الأسئلة والمقالب (+1270 سؤال)</div>
+            <div class="hub-sub">دمج شامل بدون تكرار • أعلام • كلمات معكوسة • اختيار الصعوبة</div>
             <span class="hub-tag">بنك عملاق + مقالب 😈</span>
           </div>
         </button>
@@ -52,9 +52,9 @@
         <button class="hub-card wide" id="goCasinoBtn" style="background:linear-gradient(135deg,#dc2626,#f59e0b);">
           <div class="hub-icon">🎪</div>
           <div>
-            <div class="hub-title">كازينو الألعاب (تحدي الجرس!)</div>
-            <div class="hub-sub">أسرع إجابة بالجرس • قول 3 حاجات في 5 ثواني • تحدي الـ 30 ثانية</div>
-            <span class="hub-tag">فريقين على نفس الموبايل 🔔</span>
+            <div class="hub-title">كازينو الألعاب (الجرس الكامل!)</div>
+            <div class="hub-sub">كلمات معكوسة • غنّي للفنان • أعلام وعواصم • أمثال • أسئلة • 5 ثواني</div>
+            <span class="hub-tag">ميكس كازينو متجدد 🔔</span>
           </div>
         </button>
 
@@ -510,85 +510,58 @@
         <button class="primary-btn" id="tawlaRollBtn" style="flex:1;">🎲 ارمي الزهر</button>
         <button class="primary-btn" id="tawlaBearBtn" style="display:none;flex:1;background:linear-gradient(135deg,#10b981,#047857);color:#fff;">✨ جمع القشاط بره</button>
       </div>
-    <!-- ==================== 12. CASINO AL-ALAB (EGYPTIAN BUZZER GAME) ==================== -->
+    <!-- ==================== 12. CASINO AL-ALAB (FULL EGYPTIAN BUZZER GAME) ==================== -->
     <section id="casinoScreen" class="screen">
       <div class="top-bar" style="margin-bottom:10px;">
         <div class="brand">
           <button class="icon-btn" data-nav="hubScreen">↩️</button>
           <div>
             <h1>كازينو الألعاب 🎪</h1>
-            <p>فريقين • جرس • 5 ثواني • 30 ثانية</p>
+            <p>أعلام • معكوس • غنّي للفنان • أمثال • أسئلة</p>
           </div>
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-        <input type="text" id="casTeam1Name" class="text-input" value="فريق 1" maxlength="12" style="text-align:center;border-color:#3b82f6;" />
-        <input type="text" id="casTeam2Name" class="text-input" value="فريق 2" maxlength="12" style="text-align:center;border-color:#ef4444;" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <input type="text" id="casTeam1Name" class="text-input" value="فريق 1" maxlength="12" style="text-align:center;border-color:#3b82f6;padding:8px;" />
+        <input type="text" id="casTeam2Name" class="text-input" value="فريق 2" maxlength="12" style="text-align:center;border-color:#ef4444;padding:8px;" />
       </div>
 
-      <div class="stats-row" style="margin-bottom:10px;">
-        <div class="stat-card" style="justify-content:center;border-color:#3b82f6;"><div class="stat-value" id="casScore1" style="color:#60a5fa;font-size:15px;">فريق 1: 0</div></div>
-        <div class="stat-card" style="justify-content:center;border-color:#ef4444;"><div class="stat-value" id="casScore2" style="color:#f87171;font-size:15px;">فريق 2: 0</div></div>
+      <div class="stats-row" style="margin-bottom:8px;">
+        <div class="stat-card" style="justify-content:center;border-color:#3b82f6;padding:7px;"><div class="stat-value" id="casScore1" style="color:#60a5fa;font-size:15px;">فريق 1: 0</div></div>
+        <div class="stat-card" style="justify-content:center;border-color:#ef4444;padding:7px;"><div class="stat-value" id="casScore2" style="color:#f87171;font-size:15px;">فريق 2: 0</div></div>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
-        <button class="cas-tab-btn active" data-mode="buzzer">🔔 الجرس</button>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">
+        <button class="cas-tab-btn active" data-mode="mix">🎲 ميكس شامل</button>
+        <button class="cas-tab-btn" data-mode="flags">🚩 أعلام</button>
+        <button class="cas-tab-btn" data-mode="reverse">🔀 معكوس</button>
+        <button class="cas-tab-btn" data-mode="songs">🎤 أغاني</button>
+        <button class="cas-tab-btn" data-mode="trivia">🧠 أسئلة</button>
         <button class="cas-tab-btn" data-mode="five_sec">⚡ 5 ثواني</button>
-        <button class="cas-tab-btn" data-mode="rapid30">⏱️ 30 ثانية</button>
       </div>
 
-      <!-- Mode 1: Buzzer -->
-      <div id="casBuzzerArea">
-        <div id="casBuzzStatus" style="text-align:center;font-size:12.5px;color:#fde68a;margin-bottom:8px;"></div>
-        <div class="question-box" style="min-height:110px;margin-bottom:10px;">
-          <h2 class="q-text" id="casBuzzQ" style="font-size:18px;">...</h2>
-          <div id="casBuzzAnswer" style="display:none;margin-top:10px;color:#6ee7b7;font-weight:900;font-size:16px;"></div>
-        </div>
-        <div class="buzzer-grid">
-          <button class="buzzer-btn t1" id="casBuzz1Btn">🔔 جرس فريق 1</button>
-          <button class="buzzer-btn t2" id="casBuzz2Btn">🔔 جرس فريق 2</button>
-        </div>
-        <div id="casBuzzJudge" style="display:none;">
-          <button class="secondary-btn" id="casRevealAnsBtn" style="margin-top:0;margin-bottom:8px;">👀 اكشف الإجابة</button>
-          <div style="display:flex;gap:8px;">
-            <button class="primary-btn" id="casJudgeRightBtn" style="flex:1;background:linear-gradient(135deg,#10b981,#047857);color:#fff;">✅ صح (+1)</button>
-            <button class="primary-btn" id="casJudgeWrongBtn" style="flex:1;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;">❌ غلط (-1)</button>
-          </div>
-        </div>
-        <button class="secondary-btn" id="casSkipBuzzBtn">سؤال جديد 🔄</button>
+      <div id="casBuzzStatus" style="text-align:center;font-size:12.5px;color:#fde68a;margin-bottom:8px;"></div>
+      <div class="question-box" style="min-height:145px;margin-bottom:10px;padding:18px 16px;">
+        <span class="badge" id="casCardTag" style="color:#fbbf24;margin-bottom:8px;">🎲 كازينو الألعاب</span>
+        <div id="casCardBig" style="display:none;font-size:58px;line-height:1.15;margin:4px 0 8px;font-weight:900;"></div>
+        <h2 class="q-text" id="casBuzzQ" style="font-size:18px;">...</h2>
+        <div id="casBuzzAnswer" style="display:none;margin-top:10px;color:#6ee7b7;font-weight:900;font-size:15.5px;"></div>
       </div>
 
-      <!-- Mode 2: 5-Second Rule -->
-      <div id="casFiveSecArea" style="display:none;text-align:center;">
-        <div class="question-box" style="min-height:115px;">
-          <h2 class="q-text" id="casFivePrompt">...</h2>
-          <div id="casFiveTimer" style="font-size:36px;font-weight:900;color:#fbbf24;margin-top:10px;">5.0</div>
-        </div>
-        <button class="primary-btn" id="casFiveStartBtn" style="margin-bottom:10px;">⏱️ ابدأ الـ 5 ثواني!</button>
-        <div style="display:flex;gap:8px;margin-bottom:8px;">
-          <button class="primary-btn" id="casFiveP1Btn" style="flex:1;background:#2563eb;color:#fff;">+1 لفريق 1</button>
-          <button class="primary-btn" id="casFiveP2Btn" style="flex:1;background:#dc2626;color:#fff;">+1 لفريق 2</button>
-        </div>
-        <button class="secondary-btn" id="casFiveNewBtn" style="margin-top:0;">تحدي جديد 🔄</button>
+      <div class="buzzer-grid">
+        <button class="buzzer-btn t1" id="casBuzz1Btn">🔔 جرس فريق 1</button>
+        <button class="buzzer-btn t2" id="casBuzz2Btn">🔔 جرس فريق 2</button>
       </div>
 
-      <!-- Mode 3: 30-Second Rapid Fire -->
-      <div id="casRapidArea" style="display:none;text-align:center;">
-        <div id="casRapidTimer" style="font-size:38px;font-weight:900;color:#fbbf24;margin-bottom:8px;">30s</div>
-        <div class="question-box" style="min-height:115px;">
-          <h2 class="q-text" id="casRapidQ" style="font-size:17.5px;">...</h2>
-          <div id="casRapidAns" style="margin-top:10px;color:#6ee7b7;font-weight:800;font-size:15px;"></div>
-        </div>
-        <div id="casRapidStartBar" style="display:flex;gap:8px;">
-          <button class="primary-btn" id="casRapidT1Btn" style="flex:1;background:#2563eb;color:#fff;">ابدأ لفريق 1 ⏱️</button>
-          <button class="primary-btn" id="casRapidT2Btn" style="flex:1;background:#dc2626;color:#fff;">ابدأ لفريق 2 ⏱️</button>
-        </div>
-        <div id="casRapidControls" style="display:none;gap:8px;">
-          <button class="primary-btn" id="casRapidRightBtn" style="flex:1;background:#10b981;color:#fff;">✅ جاوب صح (+1)</button>
-          <button class="secondary-btn" id="casRapidSkipBtn" style="flex:1;margin-top:0;">⏭️ تخطي</button>
+      <div id="casBuzzJudge" style="display:none;">
+        <button class="secondary-btn" id="casRevealAnsBtn" style="margin-top:0;margin-bottom:8px;">👀 اكشف الإجابة</button>
+        <div style="display:flex;gap:8px;">
+          <button class="primary-btn" id="casJudgeRightBtn" style="flex:1;background:linear-gradient(135deg,#10b981,#047857);color:#fff;">✅ صح (+1)</button>
+          <button class="primary-btn" id="casJudgeWrongBtn" style="flex:1;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;">❌ غلط (-1)</button>
         </div>
       </div>
+      <button class="secondary-btn" id="casSkipBuzzBtn">التحدي اللي بعده 🔄</button>
     </section>
   </div>
 
@@ -697,6 +670,7 @@
   <!-- Scripts -->
   <script src="data/questions.js"></script>
   <script src="data/questions-mega.js"></script>
+  <script src="data/casino-data.js"></script>
   <script src="data/party-data.js"></script>
   <script src="js/core.js"></script>
   <script src="js/quiz.js"></script>
